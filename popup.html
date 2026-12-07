@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<title>FB Link Extractor</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { width: 100%; min-width: 0; background: #0a0a0a; color: #e8e8e8; font-family: Arial, sans-serif; font-size: 13px; }
+  .header { background: linear-gradient(135deg, #1877f2, #0a4fb8); padding: 12px 16px; position: sticky; top: 0; z-index: 10; }
+  .header h1 { font-size: 14px; color: #fff; display: flex; align-items: center; gap: 7px; }
+  .hrow { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .logo { width: 24px; height: 24px; border-radius: 6px; flex-shrink: 0; }
+  .credit { text-align: right; font-size: 10px; font-weight: 700; color: #dbe8ff; line-height: 1.45; }
+  .credit a { display: block; color: #fff; font-size: 9px; font-weight: 400; text-decoration: underline; }
+  .body { padding: 10px; }
+  .section { background: #111; border: 1px solid #222; border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; }
+  .section-title { font-size: 10px; color: #1877f2; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
+  textarea, input[type=text] { width: 100%; background: #1a1a1a; border: 1px solid #333; border-radius: 7px; color: #fff; padding: 8px 10px; font-size: 12px; outline: none; }
+  textarea { resize: vertical; min-height: 140px; font-family: monospace; line-height: 1.6; }
+  textarea:focus, input:focus { border-color: #1877f2; }
+  .hint { font-size: 10px; color: #666; margin-top: 5px; line-height: 1.6; }
+  .counter { font-size: 11px; color: #888; text-transform: none; letter-spacing: 0; }
+  .counter.over { color: #f4212e; font-weight: 700; }
+  .btn-clear { background: none; border: 1px solid #333; border-radius: 6px; color: #777; font-size: 11px; padding: 4px 9px; cursor: pointer; }
+  .row { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: 11px; color: #999; }
+  .row input[type=number] { width: 56px; background: #1a1a1a; border: 1px solid #333; border-radius: 6px; color: #fff; padding: 5px; text-align: center; outline: none; }
+  .btn-row { display: flex; gap: 6px; margin-bottom: 8px; }
+  .btn-main { flex: 1; background: linear-gradient(135deg, #1877f2, #0a4fb8); color: #fff; border: none; border-radius: 8px; padding: 11px; font-size: 13px; font-weight: 700; cursor: pointer; }
+  .btn-main:disabled { opacity: .4; cursor: not-allowed; }
+  .btn-stop { background: #f4212e; color: #fff; border: none; border-radius: 8px; padding: 11px 16px; font-weight: 700; cursor: pointer; display: none; }
+  .btn-stop.show { display: block; }
+  .btn-secondary { width: 100%; background: #1a1a1a; color: #1877f2; border: 1px solid #1877f2; border-radius: 8px; padding: 8px; font-size: 12px; font-weight: 600; cursor: pointer; margin-bottom: 8px; }
+  .btn-secondary:disabled { opacity: .4; cursor: not-allowed; }
+  .status { background: #111; border: 1px solid #222; border-radius: 8px; padding: 8px 12px; display: flex; align-items: center; gap: 8px; min-height: 36px; margin-bottom: 8px; }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: #333; flex-shrink: 0; }
+  .dot.blue { background: #1877f2; animation: pulse 1.2s infinite; }
+  .dot.green { background: #00ba7c; } .dot.red { background: #f4212e; } .dot.yellow { background: #f4c542; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.3} }
+  .status-msg { font-size: 11px; color: #888; }
+  .status-msg.blue { color: #1877f2; } .status-msg.green { color: #00ba7c; } .status-msg.red { color: #f4212e; } .status-msg.yellow { color: #f4c542; }
+  .progress { display: none; margin-bottom: 8px; }
+  .progress.show { display: block; }
+  .bar-bg { background: #222; height: 5px; border-radius: 4px; overflow: hidden; }
+  .bar-fill { height: 100%; background: #1877f2; width: 0%; transition: width .3s; }
+  .bar-label { font-size: 10px; color: #666; text-align: right; margin-top: 3px; }
+  .table-wrap { max-height: 420px; overflow: auto; border: 1px solid #222; border-radius: 8px; }
+  table { width: 100%; border-collapse: collapse; font-size: 11px; table-layout: fixed; }
+  th:nth-child(1), td:nth-child(1) { width: 34px; white-space: nowrap; }
+  th:nth-child(3), td:nth-child(3) { width: 48px; text-align: center; white-space: nowrap; }
+  th:nth-child(4), td:nth-child(4) { width: 50px; white-space: nowrap; }
+  th:nth-child(5), td:nth-child(5) { width: 58px; text-align: center; white-space: nowrap; }
+  th:nth-child(6), td:nth-child(6) { width: 70px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  th { background: #1a1a1a; color: #888; padding: 6px 8px; text-align: left; position: sticky; top: 0; }
+  td { padding: 6px 8px; border-top: 1px solid #1a1a1a; color: #ccc; }
+  td.acc { word-break: break-word; overflow-wrap: anywhere; }
+  a { color: #1877f2; text-decoration: none; font-size: 10px; }
+  .banner { display: none; background: #2a1a00; border: 1px solid #f4c542; border-radius: 8px; padding: 8px 12px; font-size: 11px; color: #f4c542; margin-bottom: 8px; }
+  .banner.show { display: block; }
+  #resultsSection { display: none; }
+  #resultsSection.show { display: block; }
+</style>
+</head>
+<body>
+<div class="header"><div class="hrow"><h1><img class="logo" src="icon48.png" alt=""/>FB Link Extractor</h1><div class="credit">Made by Amar<a href="mailto:amarpreetsingh052@gmail.com" target="_blank">amarpreetsingh052@gmail.com</a></div></div></div>
+<div class="body">
+
+  <div class="section">
+    <div class="section-title">
+      <span>📋 Facebook Post Links</span>
+      <span><span class="counter" id="counter">0 / 1000</span> <button class="btn-clear" id="clearBtn">Clear</button></span>
+    </div>
+    <textarea id="linksInput" placeholder="Facebook post / reel / video links paste karo (ek line me ek link):
+
+https://www.facebook.com/username/posts/pfbid...
+https://www.facebook.com/reel/123456789
+https://www.facebook.com/share/p/AbCdEf/
+https://fb.watch/xxxxx/"></textarea>
+    <div class="hint">Max 1000 links. Pehle 1000 unique links hi process honge. Same link dobara ho to skip hota hai.</div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">💾 Excel File Name</div>
+    <input type="text" id="fileNameInput" placeholder="e.g. fb_march_2026 (khali = auto date name)"/>
+  </div>
+
+  <div class="section">
+    <div class="section-title">⚙️ Options</div>
+    <div class="row">⏱ Page wait: <input type="number" id="waitInput" min="1" max="30" value="2"/> sec</div>
+    <div class="row">🗂 Tabs at once: <input type="number" id="parallelInput" min="1" max="5" value="3"/> (1–5)</div>
+    <div class="row"><label><input type="checkbox" id="retryToggle" checked/> Unknown links ko 2 baar retry karo</label></div>
+    <div class="hint">Chrome me Facebook pe login hona zaroori hai. Tabs zyada = tez, par FB block/limit kar sakta hai.</div>
+  </div>
+
+  <div class="banner" id="banner"></div>
+
+  <div class="btn-row">
+    <button class="btn-main" id="extractBtn">⚡ Extract → Excel</button>
+    <button class="btn-stop" id="stopBtn">⏹ Stop</button>
+  </div>
+  <button class="btn-secondary" id="downloadBtn" disabled>📥 Download Excel Again</button>
+
+  <div class="progress" id="progressWrap">
+    <div class="bar-bg"><div class="bar-fill" id="barFill"></div></div>
+    <div class="bar-label" id="barLabel"></div>
+  </div>
+
+  <div class="status"><div class="dot" id="dot"></div><div class="status-msg" id="statusMsg">Links paste karo aur Extract dabao.</div></div>
+
+  <div id="resultsSection">
+    <div class="section">
+      <div class="section-title"><span>✅ Results</span><span class="counter" id="resultsCount"></span></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>#</th><th>Account</th><th>Profile</th><th>Post</th><th>Views</th><th>Status</th></tr></thead>
+          <tbody id="resultsBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="xlsx.full.min.js"></script>
+<script src="parse.js"></script>
+<script src="popup.js"></script>
+</body>
+</html>
